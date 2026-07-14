@@ -51,42 +51,61 @@
 
 ```mermaid
 flowchart TB
-    subgraph Browser["🌐 用户浏览器"]
-        FE["Vue 3 + TypeScript"]
-    end
+    %% 定义样式类
+    classDef frontend fill:#42b883,stroke:#35495e,stroke-width:3px,color:#fff,font-weight:bold
+    classDef controller fill:#667eea,stroke:#5a67d8,stroke-width:2px,color:#fff
+    classDef service fill:#f093fb,stroke:#f5576c,stroke-width:2px,color:#fff
+    classDef data fill:#4facfe,stroke:#00f2fe,stroke-width:2px,color:#fff
+    classDef mysql fill:#ff6b6b,stroke:#c92a2a,stroke-width:3px,color:#fff,shape:cylinder
+    classDef redis fill:#f59f00,stroke:#e67700,stroke-width:3px,color:#fff,shape:cylinder
 
-    subgraph Backend["⚙️ Spring Boot 后端"]
+    %% 前端层
+    FE[("🌐 前端应用<br/>Vue 3 + TypeScript")]:::frontend
+
+    %% 后端层 - 控制器
+    subgraph Backend ["⚙️ Spring Boot 后端服务"]
         direction TB
-        subgraph Controllers["控制器层"]
-            C1["Controller<br/>(RESTful)"]
-            C2["AI Service<br/>(LangChain4j)"]
-            C3["WebSocket Handler<br/>(实时通信)"]
+        
+        subgraph CTRL ["📡 接口层"]
+            direction LR
+            REST["REST API<br/>Controller"]:::controller
+            AI["AI 服务<br/>LangChain4j"]:::controller
+            WS["WebSocket<br/>实时通信"]:::controller
         end
 
-        subgraph Services["业务逻辑层 (Service)"]
-            S1["失物管理"]
-            S2["招领管理"]
-            S3["对话历史"]
-            S4["智能匹配"]
+        subgraph SVC ["🧠 业务逻辑层"]
+            direction LR
+            S1["失物管理"]:::service
+            S2["招领管理"]:::service
+            S3["对话历史"]:::service
+            S4["智能匹配"]:::service
         end
 
-        subgraph DataLayer["数据持久层 (MyBatis-Plus + Redis)"]
-            MP["MyBatis-Plus"]
-            RD["Redis Client"]
+        subgraph DAO ["💾 数据访问层"]
+            direction LR
+            MyBatis["MyBatis-Plus"]:::data
+            RedisClient["Redis Client"]:::data
         end
     end
 
-    subgraph Databases["💾 数据存储"]
-        DB1[(("MySQL 8.0<br/>失物/招领/聊天表"))]
-        DB2[("Redis 7.x<br/>会话缓存/记忆存储")]
+    %% 数据存储层
+    subgraph Storage ["🗄️ 数据存储"]
+        MySQL[("MySQL 8.0<br/>━━━━━━━━━<br/>失物/招领/聊天表")]:::mysql
+        Redis[("Redis 7.x<br/>━━━━━━━━<br/>会话缓存/记忆")]:::redis
     end
 
-    FE -->|"HTTP / WebSocket :8000"| Backend
+    %% 连接关系
+    FE ==>|"HTTP / WebSocket<br/>端口: 8000"| Backend
+    
+    REST & AI & WS --> SVC
+    SVC --> MyBatis & RedisClient
+    
+    MyBatis ==>|"JDBC"| MySQL
+    RedisClient ==>|"TCP"| Redis
 
-    C1 & C2 & C3 --> Services
-    Services --> MP & RD
-    MP --> DB1
-    RD --> DB2
+    %% 虚线边框强调
+    style Backend fill:#f8fafc,stroke:#94a3b8,stroke-dasharray: 5 5
+    style Storage fill:#fef3c7,stroke:#f59f00,stroke-dasharray: 5 5
 ```
 
 ---
