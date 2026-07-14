@@ -1,0 +1,81 @@
+# langchain4j 配置：阿里云百炼 / 通义千问（DashScope）大模型接入
+langchain4j:
+  community:
+    dashscope:
+      chat-model:
+        # API Key，从环境变量 LLM_API_KEY 读取，避免明文写入仓库
+        api-key: ${LLM_API_KEY}
+        # 使用的模型名称，qwen-max 为通义千问旗舰版
+        model-name: qwen-max
+        # 流式对话模型配置（用于逐字返回回答）
+      streaming-chat-model:
+        api-key: ${LLM_API_KEY}
+        model-name: qwen-max
+      #令牌计数器估计算法
+      tokenizer:
+        api-key: ${LLM_API_KEY}
+
+# ============================================================
+# DeepSeek 模型配置（OpenAI 兼容接口）
+# ============================================================
+deepseek:
+  api-key: ${DEEPSEEK_API_KEY}
+  base-url: https://api.deepseek.com
+  model-name: deepseek-v4-pro
+  # 思考强度控制：low(最快) / medium / high(最深，默认)
+  reasoning-effort: low
+
+# ============================================================
+# Qwen 推理服务配置（用于深度思考功能）
+# 使用 DashScope OpenAI 兼容模式接口
+# ============================================================
+qwen-reasoning:
+  api-key: ${LLM_API_KEY}
+  base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+  model-name: qwen-plus
+
+# ============================================================
+# 日志配置
+# ============================================================
+logging:
+  level:
+    # 开启 langchain4j 调试日志，便于排查模型调用问题
+    dev.langchain4j: debug
+
+# ============================================================
+# Web 服务配置
+# ============================================================
+server:
+  # 内嵌 Tomcat 监听端口
+  port: 8000
+
+
+# ============================================================
+# Spring 核心配置：数据源（MySQL）与 Redis
+# ============================================================
+spring:
+  datasource:
+    # MySQL 8.x 驱动类
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 数据库连接地址：库名 lostfound，时区 Asia/Shanghai，UTF-8 编码
+    url: jdbc:mysql://localhost:3306/lostfound?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&allowPublicKeyRetrieval=true&useSSL=false&allowMultiQueries=true
+    # 数据库账号
+    username: root
+    # 数据库密码
+    password: 1225
+  data:
+    redis:
+      # Redis 主机地址
+      host: 127.0.0.1
+      # Redis 端口
+      port: 6379
+
+# ============================================================
+# MyBatis-Plus 配置
+# ============================================================
+mybatis-plus:
+  # Mapper XML 文件扫描路径
+  mapper-locations: classpath*:/mapper/**/*.xml
+  configuration:
+    # 在控制台打印 SQL 语句，便于开发调试
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl

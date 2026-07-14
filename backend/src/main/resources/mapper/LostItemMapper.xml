@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="fun.xingji.campuslostfound.persist.mapper.LostItemMapper">
+
+    <update id="updateLostItem">
+        update lost_item
+        <set>
+            <if test="username != null">
+                username = #{username},
+            </if>
+            <if test="phone != null">
+                phone = #{phone},
+            </if>
+            <if test="lostName != null">
+                lost_name = #{lostName},
+            </if>
+            <if test="lostDateTime != null">
+                lost_date_time = #{lostDateTime},
+            </if>
+            <if test="lostLocation != null">
+                lost_location = #{lostLocation},
+            </if>
+            <if test="lostDescription != null">
+                lost_description = #{lostDescription},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+</mapper>
